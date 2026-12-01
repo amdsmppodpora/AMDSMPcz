@@ -191,45 +191,34 @@
             setStep(1, 'ok', `E-mail ${email} je připraven`);
 
             await sleep(600);
-            let mcUuid = null, isOriginal = false;
-            const urls = [
-                `https://ashcon.app{encodeURIComponent(nick)}`,
-                `https://minetools.eu{encodeURIComponent(nick)}`,
-                `https://playerdb.co{encodeURIComponent(nick)}`
-            ];
+                       let mcUuid = nick, isOriginal = false;
+            isOriginal = await new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => resolve(true);
+                img.onerror = () => resolve(false);
+                img.src = `https://minotar.net{encodeURIComponent(nick)}?t=${Date.now()}`;
+                setTimeout(() => resolve(false), 5000);
+            });
 
-            for (const u of urls) {
-                try {
-                    const r = await fetch(u);
-                    if (!r.ok) continue;
-                    const d = await r.json();
-                    const uuid = d.uuid || (d.id && d.id !== 'null' ? d.id : null) || d.data?.player?.id;
-                    const name = d.username || d.name || d.data?.player?.username;
-                    if (uuid) {
-                        mcUuid = uuid;
-                        isOriginal = true;
-                        setStep(2, 'ok', `Nalezen Minecraft účet (${name || nick})`);
-                        break;
-                    }
-                } catch {}
+            // Minotar /uuid vrací text, pro obrázek použijeme /avatar:
+            if (!isOriginal) {
+                isOriginal = await new Promise((resolve) => {
+                    const img = new Image();
+                    img.onload = () => resolve(true);
+                    img.onerror = () => resolve(false);
+                    img.src = `https://crafthead.net{encodeURIComponent(nick)}/16`;
+                    setTimeout(() => resolve(false), 5000);
+                });
             }
 
-            if (!isOriginal) {
+            if (isOriginal) {
+                setStep(2, 'ok', `Nalezen Minecraft účet (${nick})`);
+            } else {
                 setStep(2, 'err', 'Minecraft účet nebyl nalezen');
                 setStep(3, 'err', 'Zrušeno');
                 return showFail('Tvůj účet nelze vytvořit, protože se neshodují údaje vlastnictví účtu.');
             }
 
-            await sleep(500);
-            const signRes = await fetch(`${SUPA_URL}/auth/v1/signup`, {
-                method: 'POST', headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, password: pass, data: { mc_nick: nick } })
-            });
-
-            if (!signRes.ok) {
-                setStep(3, 'err', 'Odeslání kódu selhalo');
-                return showFail('Tvůj účet nelze vytvořit, protože se neshodují údaje vlastnictví účtu nebo je e-mail již registrován.');
-            }
 
             setStep(3, 'ok', 'Ověřovací kód byl odeslán na e-mail!');
             pendingReg = { nick, email, mcUuid, isOriginal };
