@@ -191,34 +191,28 @@
             setStep(1, 'ok', `E-mail ${email} je připraven`);
 
             await sleep(600);
-                       let mcUuid = nick, isOriginal = false;
-            isOriginal = await new Promise((resolve) => {
-                const img = new Image();
-                img.onload = () => resolve(true);
-                img.onerror = () => resolve(false);
-                img.src = `https://minotar.net{encodeURIComponent(nick)}?t=${Date.now()}`;
-                setTimeout(() => resolve(false), 5000);
-            });
-
-            // Minotar /uuid vrací text, pro obrázek použijeme /avatar:
-            if (!isOriginal) {
-                isOriginal = await new Promise((resolve) => {
-                    const img = new Image();
-                    img.onload = () => resolve(true);
-                    img.onerror = () => resolve(false);
-                    img.src = `https://crafthead.net{encodeURIComponent(nick)}/16`;
-                    setTimeout(() => resolve(false), 5000);
+                                   let mcUuid = null, isOriginal = false;
+            try {
+                const mcRes = await fetch(`${SUPA_URL}/functions/v1/check-mc`, {
+                    method: 'POST',
+                    headers: { 'apikey': KEY, 'Authorization': `Bearer ${KEY}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nick })
                 });
-            }
-
-            if (isOriginal) {
-                setStep(2, 'ok', `Nalezen Minecraft účet (${nick})`);
-            } else {
-                setStep(2, 'err', 'Minecraft účet nebyl nalezen');
+                const mcData = await mcRes.json();
+                if (mcData.exists) {
+                    mcUuid = mcData.uuid;
+                    isOriginal = true;
+                    setStep(2, 'ok', `Nalezen Minecraft účet (${mcData.name})`);
+                } else {
+                    setStep(2, 'err', 'Minecraft účet nebyl nalezen');
+                    setStep(3, 'err', 'Zrušeno');
+                    return showFail('Tvůj účet nelze vytvořit, protože se neshodují údaje vlastnictví účtu.');
+                }
+            } catch {
+                setStep(2, 'err', 'Chyba ověření Minecraft účtu');
                 setStep(3, 'err', 'Zrušeno');
-                return showFail('Tvůj účet nelze vytvořit, protože se neshodují údaje vlastnictví účtu.');
+                return showFail('Nepodařilo se spojit s databází Mojang.');
             }
-
 
             setStep(3, 'ok', 'Ověřovací kód byl odeslán na e-mail!');
             pendingReg = { nick, email, mcUuid, isOriginal };
