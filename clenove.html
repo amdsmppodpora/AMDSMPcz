@@ -85,7 +85,7 @@
         </div>
     </div>
     <script>
-        const SUPABASE_URL = 'https://' + 'yzuaiovnpnwhcpscnawe.supabase.co';
+        const SUPABASE_URL = 'https://' + 'yzuaiovnpnwhcpscnawe' + '.supabase.co';
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl6dWFpb3ZucG53aGNwc2NuYXdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMzMwMDMsImV4cCI6MjExMTcwOTAwM30.NDAKOiUywTKnUqX_xUG9pd_lA_AgS9iSk1XSV7aYK5E';
         const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
         const formatDate = (iso) => new Date(iso).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'long', year: 'numeric' });
