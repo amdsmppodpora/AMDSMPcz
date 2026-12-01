@@ -1,140 +1,3 @@
-<!DOCTYPE html>
-<html lang="cs">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AMDSMP.cz - Účet a Přihláška</title>
-    <link rel="icon" type="image/png" href="logo.png">
-    <link href="https://googleapis.com" rel="stylesheet">
-    <style>
-        :root { --bg-main: #1b1715; --bg-card: #26201d; --accent: #f59e0b; --text-muted: #b5aba6; }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { background: var(--bg-main); color: #fff; font-family: 'Inter', sans-serif; padding: 30px 5% 80px; }
-        .top-bar { display: flex; justify-content: space-between; align-items: center; max-width: 900px; margin: 0 auto 40px; }
-        .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; font-weight: 900; font-size: 20px; }
-        .brand img { width: 32px; height: 32px; }
-        .box { background: var(--bg-card); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 28px; margin-bottom: 24px; }
-        .auth-box { max-width: 440px; margin: 40px auto; }
-        .dash-box { max-width: 900px; margin: 0 auto; }
-        h2 { font-size: 24px; font-weight: 900; margin-bottom: 6px; }
-        h2 span { color: var(--accent); }
-        p.sub { color: var(--text-muted); font-size: 14px; margin-bottom: 20px; }
-        input, textarea { width: 100%; padding: 12px 14px; margin-bottom: 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.12); background: #1b1715; color: #fff; font-family: inherit; font-size: 14px; }
-        input:focus, textarea:focus { outline: none; border-color: var(--accent); }
-        .btn { padding: 12px 20px; border-radius: 10px; border: none; font-weight: 800; cursor: pointer; font-family: inherit; font-size: 14px; transition: 0.2s; }
-        .btn-primary { background: var(--accent); color: #141110; width: 100%; }
-        .btn-primary:hover { filter: brightness(1.08); }
-        .btn-sec { background: rgba(255,255,255,0.08); color: #fff; text-decoration: none; display: inline-block; }
-        .tabs { display: flex; gap: 10px; margin-bottom: 22px; }
-        .tab { flex: 1; padding: 10px; text-align: center; background: #1b1715; border-radius: 10px; cursor: pointer; font-weight: 700; color: var(--text-muted); }
-        .tab.active { background: var(--accent); color: #141110; }
-        .verify-step { display: flex; align-items: center; gap: 14px; padding: 14px; background: #1b1715; border-radius: 12px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.06); }
-        .spinner { width: 22px; height: 22px; border: 3px solid rgba(255,255,255,0.15); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; flex-shrink: 0; }
-        .check-ok { width: 22px; height: 22px; background: #16a34a; color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 13px; flex-shrink: 0; }
-        .check-err { width: 22px; height: 22px; background: #dc2626; color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 13px; flex-shrink: 0; }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        .code-input { font-size: 24px; letter-spacing: 8px; text-align: center; font-weight: 900; font-family: monospace; }
-        .badge { padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 800; text-transform: uppercase; }
-        .stav-ceka { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
-        .stav-schvaleno { background: rgba(74, 222, 128, 0.2); color: #4ade80; }
-        .stav-zamitnuto { background: rgba(248, 113, 113, 0.2); color: #f87171; }
-    </style>
-</head>
-<body>
-    <div class="top-bar">
-        <a href="index.html" class="brand"><img src="logo.png" alt="Logo"><span>AMDSMP</span></a>
-        <div style="display:flex; gap:10px;">
-            <a href="index.html" class="btn btn-sec">Zpět na web</a>
-            <button id="logout-btn" onclick="logout()" class="btn btn-sec" style="display:none;">Odhlásit se</button>
-        </div>
-    </div>
-
-    <div id="auth-view" class="box auth-box">
-        <div class="tabs">
-            <div class="tab active" id="tab-reg" onclick="switchMode('reg')">Registrace</div>
-            <div class="tab" id="tab-login" onclick="switchMode('login')">Přihlášení</div>
-        </div>
-        <form id="reg-form">
-            <input type="text" id="r-nick" placeholder="Tvůj Minecraft Nick" required>
-            <input type="email" id="r-email" placeholder="Tvůj E-mail" required>
-            <input type="password" id="r-pass" placeholder="Vytvořit heslo (min. 6 znaků)" minlength="6" required>
-            <input type="password" id="r-pass2" placeholder="Potvrdit heslo" minlength="6" required>
-            <button type="submit" class="btn btn-primary">Registrovat</button>
-            <div id="r-err" style="color:#f87171; font-size:13px; margin-top:10px; text-align:center;"></div>
-        </form>
-        <form id="login-form" style="display:none;">
-            <input type="email" id="l-email" placeholder="Tvůj E-mail" required>
-            <input type="password" id="l-pass" placeholder="Heslo" required>
-            <button type="submit" class="btn btn-primary">Přihlásit se</button>
-            <div id="l-err" style="color:#f87171; font-size:13px; margin-top:10px; text-align:center;"></div>
-        </form>
-    </div>
-    <div id="verify-view" class="box auth-box" style="display:none;">
-        <h2>Ověřování <span>účtu</span></h2>
-        <p class="sub" id="verify-sub">Probíhá kontrola údajů...</p>
-
-        <div class="verify-step">
-            <div id="icon-1" class="spinner"></div>
-            <div><strong style="font-size:14px;">Ověření existence e-mailu</strong><div id="desc-1" style="font-size:12px; color:#b5aba6;">Kontroluji formát a dostupnost...</div></div>
-        </div>
-        <div class="verify-step">
-            <div id="icon-2" class="spinner"></div>
-            <div><strong style="font-size:14px;">Ověření Minecraft účtu</strong><div id="desc-2" style="font-size:12px; color:#b5aba6;">Hledám hráče v databázi Mojang...</div></div>
-        </div>
-        <div class="verify-step">
-            <div id="icon-3" class="spinner"></div>
-            <div><strong style="font-size:14px;">Ověření vlastnictví účtu</strong><div id="desc-3" style="font-size:12px; color:#b5aba6;">Odesílám ověřovací kód na e-mail...</div></div>
-        </div>
-
-        <div id="verify-fail-box" style="display:none; margin-top:16px; padding:14px; background:rgba(220,38,38,0.15); border:1px solid #dc2626; border-radius:10px; color:#fca5a5; font-size:13px; text-align:center;">
-            <p id="verify-fail-text" style="margin-bottom:10px;"></p>
-            <button onclick="resetVerify()" class="btn btn-sec" style="font-size:12px;">Zpět na formulář</button>
-        </div>
-
-        <form id="otp-form" style="display:none; margin-top:20px; padding-top:20px; border-top:1px solid rgba(255,255,255,0.1);">
-            <p style="font-size:13px; color:#d6ccc6; margin-bottom:10px; text-align:center;">Zadej 6místný kód, který jsme poslali na <strong id="otp-email-label"></strong>:</p>
-            <input type="text" id="otp-code" class="code-input" maxlength="6" placeholder="000000" required>
-            <button type="submit" class="btn btn-primary">Potvrdit kód a dokončit</button>
-            <div id="otp-err" style="color:#f87171; font-size:13px; margin-top:8px; text-align:center;"></div>
-        </form>
-    </div>
-
-    <div id="dash-view" class="dash-box" style="display:none;">
-        <div class="box" style="display:flex; align-items:center; gap:20px; flex-wrap:wrap;">
-            <img id="d-head" src="" style="width:64px; height:64px; border-radius:12px; image-rendering:pixelated;">
-            <div style="flex:1;">
-                <h2 id="d-nick">Hráč</h2>
-                <p id="d-type" style="color:var(--accent); font-size:13px; font-weight:700;"></p>
-            </div>
-        </div>
-
-        <div class="box">
-            <h2>Doplnění <span>profilu</span></h2>
-            <p class="sub">Zadej svůj Discord, abychom tě po schválení přihlášky mohli kontaktovat.</p>
-            <form id="profile-form">
-                <input type="text" id="p-discord" placeholder="Discord jméno (např. hrac123)" required>
-                <button type="submit" class="btn btn-primary" style="width:auto;">Uložit Discord</button>
-                <span id="p-msg" style="font-size:13px; margin-left:12px;"></span>
-            </form>
-        </div>
-
-        <div class="box">
-            <h2>Přihláška na <span>AMDSMP</span></h2>
-            <p class="sub">Podej přihlášku na server nebo sleduj její aktuální stav.</p>
-            <div id="my-apps" style="margin-bottom:20px;"></div>
-            <form id="app-form">
-                <input type="number" id="app-vek" placeholder="Tvůj věk" min="8" max="99" required>
-                <textarea id="app-proc" rows="3" placeholder="Proč se chceš přidat na AMDSMP a co rád stavíš?" required></textarea>
-                <button type="submit" class="btn btn-primary" style="width:auto;">Odeslat přihlášku</button>
-                <span id="app-msg" style="font-size:13px; margin-left:12px;"></span>
-            </form>
-        </div>
-
-        <div id="admin-section" class="box" style="display:none; border-color:rgba(245,158,11,0.4);">
-            <h2>Admin • <span>Přihlášky hráčů</span></h2>
-            <div id="admin-apps" style="display:grid; gap:12px; margin-top:15px;"></div>
-        </div>
-    </div>
     <script>
         const SUPA_URL = 'https://supabase.co';
         const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl6dWFpb3ZucG53aGNwc2NuYXdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMzMwMDMsImV4cCI6MjExMTcwOTAwM30.NDAKOiUywTKnUqX_xUG9pd_lA_AgS9iSk1XSV7aYK5E';
@@ -142,6 +5,7 @@
         let pendingReg = {}, currentProfile = null;
 
         if (session) initDashboard();
+        if (new URLSearchParams(window.location.search).get('mode') === 'login') switchMode('login');
 
         function switchMode(m) {
             document.getElementById('tab-reg').classList.toggle('active', m === 'reg');
@@ -181,7 +45,7 @@
             document.getElementById('auth-view').style.display = 'none';
             document.getElementById('verify-view').style.display = 'block';
 
-            await sleep(700);
+            await sleep(600);
             const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
             if (!emailOk) {
                 setStep(1, 'err', 'Neplatný formát e-mailu');
@@ -189,27 +53,43 @@
             }
             setStep(1, 'ok', `E-mail ${email} je připraven`);
 
-            await sleep(700);
+            await sleep(600);
             let mcUuid = null, isOriginal = false;
             try {
-                const mcRes = await fetch(`https://playerdb.co{nick}`);
-                const mcData = await mcRes.json();
-                if (mcData.success && mcData.data?.player) {
-                    mcUuid = mcData.data.player.id;
+                let mcRes = await fetch(`https://ashcon.app{encodeURIComponent(nick)}`);
+                if (mcRes.ok) {
+                    const mcData = await mcRes.json();
+                    mcUuid = mcData.uuid;
                     isOriginal = true;
-                    setStep(2, 'ok', `Nalezen Minecraft účet (${mcData.data.player.username})`);
-                } else {
+                    setStep(2, 'ok', `Nalezen Minecraft účet (${mcData.username})`);
+                } else if (mcRes.status === 404) {
                     setStep(2, 'err', 'Minecraft účet nebyl nalezen');
                     setStep(3, 'err', 'Zrušeno');
                     return showFail('Tvůj účet nelze vytvořit, protože se neshodují údaje vlastnictví účtu.');
+                } else {
+                    throw new Error('Fallback');
                 }
             } catch {
-                setStep(2, 'err', 'Chyba ověření Minecraft účtu');
-                setStep(3, 'err', 'Zrušeno');
-                return showFail('Tvůj účet nelze vytvořit, protože se nepodařilo ověřit existenci účtu.');
+                try {
+                    const fbRes = await fetch(`https://minetools.eu{encodeURIComponent(nick)}`);
+                    const fbData = await fbRes.json();
+                    if (fbData.id && fbData.id !== 'null') {
+                        mcUuid = fbData.id;
+                        isOriginal = true;
+                        setStep(2, 'ok', `Nalezen Minecraft účet (${fbData.name})`);
+                    } else {
+                        setStep(2, 'err', 'Minecraft účet nebyl nalezen');
+                        setStep(3, 'err', 'Zrušeno');
+                        return showFail('Tvůj účet nelze vytvořit, protože se neshodují údaje vlastnictví účtu.');
+                    }
+                } catch {
+                    setStep(2, 'err', 'Chyba spojení se serverem Mojang');
+                    setStep(3, 'err', 'Zrušeno');
+                    return showFail('Nepodařilo se spojit s databází Minecraft účtů, zkus to za chvíli.');
+                }
             }
 
-            await sleep(600);
+            await sleep(500);
             const signRes = await fetch(`${SUPA_URL}/auth/v1/signup`, {
                 method: 'POST', headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email, password: pass, data: { mc_nick: nick } })
@@ -297,64 +177,50 @@
             e.preventDefault();
             const discord = document.getElementById('p-discord').value.trim();
             const res = await fetch(`${SUPA_URL}/rest/v1/profily?user_id=eq.${session.user.id}`, {
-                method: 'PATCH', headers: authHeaders(), body: JSON.stringify({ discord, updated_at: new Date().toISOString() })
-            });
-            const msg = document.getElementById('p-msg');
-            msg.style.color = res.ok ? '#4ade80' : '#f87171';
-            msg.innerText = res.ok ? 'Discord uložen!' : 'Chyba ukládání.';
-            if (res.ok) currentProfile.discord = discord;
+                    method: 'PATCH', headers: authHeaders(),
+                    body: JSON.stringify({ mc_nick: pendingReg.nick, mc_uuid: pendingReg.mcUuid, je_original: pendingReg.isOriginal })
+                });
+                initDashboard();
+            } else {
+                document.getElementById('otp-err').innerText = 'Neplatný nebo vypršelý ověřovací kód!';
+            }
         });
 
-        document.getElementById('app-form').addEventListener('submit', async (e) => {
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const msg = document.getElementById('app-msg');
-            if (!currentProfile?.discord) { msg.style.color = '#f87171'; msg.innerText = 'Nejdřív si nad tímto formulářem ulož svůj Discord!'; return; }
-            const res = await fetch(`${SUPA_URL}/rest/v1/prihlasky`, {
-                method: 'POST', headers: authHeaders(),
-                body: JSON.stringify({
-                    mc_nick: currentProfile.mc_nick, discord: currentProfile.discord,
-                    vek: parseInt(document.getElementById('app-vek').value),
-                    org_nebo_crack: currentProfile.je_original ? 'Originál' : 'Crack',
-                    proc_my: document.getElementById('app-proc').value
-                })
+            const res = await fetch(`${SUPA_URL}/auth/v1/token?grant_type=password`, {
+                method: 'POST', headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: document.getElementById('l-email').value, password: document.getElementById('l-pass').value })
             });
-            msg.style.color = res.ok ? '#4ade80' : '#f87171';
-            msg.innerText = res.ok ? 'Přihláška úspěšně odeslána!' : 'Chyba odeslání.';
-            if (res.ok) { document.getElementById('app-form').reset(); loadMyApps(); }
+            const data = await res.json();
+            if (data.access_token) {
+                session = data;
+                localStorage.setItem('amdsmp_session', JSON.stringify(session));
+                initDashboard();
+            } else {
+                document.getElementById('l-err').innerText = 'Špatný e-mail nebo heslo.';
+            }
         });
 
-        async function loadMyApps() {
-            const res = await fetch(`${SUPA_URL}/rest/v1/prihlasky?user_id=eq.${session.user.id}&order=created_at.desc`, { headers: authHeaders() });
-            const apps = await res.json();
-            document.getElementById('my-apps').innerHTML = apps.map(a => `
-                <div style="background:#1b1715; padding:14px; border-radius:10px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
-                    <div><strong>${a.mc_nick}</strong> • <span style="color:#b5aba6; font-size:13px;">${new Date(a.created_at).toLocaleDateString('cs-CZ')}</span></div>
-                    <span class="badge stav-${a.stav}">${a.stav}</span>
-                </div>
-            `).join('');
-        }
+        function logout() { localStorage.removeItem('amdsmp_session'); location.reload(); }
+        const authHeaders = () => ({ 'apikey': KEY, 'Authorization': `Bearer ${session.access_token}`, 'Content-Type': 'application/json' });
 
-        async function loadAdminApps() {
-            const res = await fetch(`${SUPA_URL}/rest/v1/prihlasky?select=*&order=created_at.desc`, { headers: authHeaders() });
-            const apps = await res.json();
-            document.getElementById('admin-apps').innerHTML = apps.map(a => `
-                <div style="background:#1b1715; padding:16px; border-radius:10px; display:flex; justify-content:space-between; gap:15px; flex-wrap:wrap;">
-                    <div style="flex:1;">
-                        <strong>${a.mc_nick}</strong> (${a.discord}, ${a.vek} let, ${a.org_nebo_crack}) <span class="badge stav-${a.stav}">${a.stav}</span>
-                        <p style="color:#b5aba6; font-size:13px; margin-top:6px;">${a.proc_my}</p>
-                    </div>
-                    <div style="display:flex; gap:8px; align-items:center;">
-                        <button class="btn" style="background:#16a34a; color:#fff;" onclick="setStatus(${a.id}, 'schvaleno')">Schválit</button>
-                        <button class="btn" style="background:#dc2626; color:#fff;" onclick="setStatus(${a.id}, 'zamitnuto')">Zamítnout</button>
-                    </div>
-                </div>
-            `).join('');
-        }
+        async function initDashboard() {
+            document.getElementById('auth-view').style.display = 'none';
+            document.getElementById('verify-view').style.display = 'none';
+            document.getElementById('dash-view').style.display = 'block';
+            document.getElementById('logout-btn').style.display = 'inline-block';
 
-        async function setStatus(id, stav) {
-            await fetch(`${SUPA_URL}/rest/v1/prihlasky?id=eq.${id}`, { method: 'PATCH', headers: authHeaders(), body: JSON.stringify({ stav }) });
-            loadAdminApps(); loadMyApps();
+            const res = await fetch(`${SUPA_URL}/rest/v1/profily?user_id=eq.${session.user.id}`, { headers: authHeaders() });
+            if (res.status === 401) return logout();
+            const [prof] = await res.json();
+            if (prof) {
+                currentProfile = prof;
+                document.getElementById('d-nick').innerText = prof.mc_nick || session.user.email;
+                document.getElementById('d-type').innerText = prof.je_original ? '✓ Ověřený Originál Minecraft' : 'Minecraft účet';
+                document.getElementById('d-head').src = `https://vzge.me{prof.mc_uuid || prof.mc_nick || 'X-Steve'}`;
+                document.getElementById('p-discord').value = prof.discord || '';
+                if (prof.je_admin) { document.getElementById('admin-section').style.display = 'block'; loadAdminApps(); }
+            }
+            loadMyApps();
         }
-    </script>
-</body>
-</html>
