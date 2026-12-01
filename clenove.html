@@ -92,7 +92,7 @@
         const row = (label, val) => `<div style="display:flex;justify-content:space-between;color:#b5aba6;"><span>${label}</span><strong style="color:#fff;font-family:monospace;">${val}</strong></div>`;
 
         function openPlayer(p) {
-            document.getElementById('m-head').src = `https://minotar.net{p.nick}/64.png`;
+           document.getElementById('m-head').src = `https://crafatar.com{p.uuid}?size=64&overlay`;
             document.getElementById('m-nick').innerText = p.nick;
             document.getElementById('m-joined').innerText = formatDate(p.prvni_pripojeni);
             document.getElementById('m-last').innerText = formatDate(p.posledni_aktivita);
@@ -113,7 +113,7 @@
                     const div = document.createElement('div');
                     div.className = 'player-card';
                     div.onclick = () => openPlayer(p);
-                    div.innerHTML = `<div class="player-info"><h3>${p.nick}</h3><p>${formatDate(p.posledni_aktivita)}</p></div><img class="player-head" src="https://minotar.net{p.nick}/44.png" onerror="this.src='https://minotar.net'">`;
+                    div.innerHTML = `<div class="player-info"><h3>${p.nick}</h3><p>${formatDate(p.posledni_aktivita)}</p></div><img class="player-head" src="https://crafatar.com{p.uuid}?size=44&overlay" onerror="this.onerror=null; this.src='https://mc-heads.net'">`;
                     return div;
                 };
                 online.forEach(p => document.getElementById('online-grid').appendChild(renderCard(p)));
