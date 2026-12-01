@@ -92,7 +92,7 @@
         const row = (label, val) => `<div style="display:flex;justify-content:space-between;color:#b5aba6;"><span>${label}</span><strong style="color:#fff;font-family:monospace;">${val}</strong></div>`;
 
         function openPlayer(p) {
-           document.getElementById('m-head').src = `https://crafatar.com{p.uuid}?size=64&overlay`;
+           document.getElementById('m-head').src = 'https://' + 'vzge.me/face/64/' + p.nick;
             document.getElementById('m-nick').innerText = p.nick;
             document.getElementById('m-joined').innerText = formatDate(p.prvni_pripojeni);
             document.getElementById('m-last').innerText = formatDate(p.posledni_aktivita);
@@ -113,7 +113,7 @@
                     const div = document.createElement('div');
                     div.className = 'player-card';
                     div.onclick = () => openPlayer(p);
-                    div.innerHTML = `<div class="player-info"><h3>${p.nick}</h3><p>${formatDate(p.posledni_aktivita)}</p></div><img class="player-head" src="https://crafatar.com{p.uuid}?size=44&overlay" onerror="this.onerror=null; this.src='https://mc-heads.net'">`;
+                    div.innerHTML = `<div class="player-info"><h3>${p.nick}</h3><p>${formatDate(p.posledni_aktivita)}</p></div><img class="player-head" src="https://${'vzge.me'}/face/44/${p.nick}" onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://w3.org viewBox=%220 0 8 8%22><rect width=%228%22 height=%228%22 fill=%22%23b88868%22/><path d=%22M0 0h8v2H0zm0 2h1v1H0zm7 0h1v1H7z%22 fill=%22%233b2718%22/><path d=%22M1 4h1v1H1zm5 0h1v1H6z%22 fill=%22%23fff%22/><path d=%22M2 4h1v1H2zm3 0h1v1H5z%22 fill=%22%23493a8e%22/><path d=%22M3 5h2v1H3z%22 fill=%22%238f5d47%22/><path d=%22M2 6h4v1H2z%22 fill=%22%236e3b2b%22/></svg>'">`;
                     return div;
                 };
                 online.forEach(p => document.getElementById('online-grid').appendChild(renderCard(p)));
