@@ -135,7 +135,7 @@
             <div id="admin-apps" style="display:grid; gap:12px; margin-top:15px;"></div>
         </div>
     </div>
-    <script>
+      <script>
         const SUPA_HOST = ['yzuaiovnpnwhcpscnawe', 'supabase', 'co'].join('.');
         const SUPA_URL = `https://${SUPA_HOST}`;
         const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl6dWFpb3ZucG53aGNwc2NuYXdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMzMwMDMsImV4cCI6MjExMTcwOTAwM30.NDAKOiUywTKnUqX_xUG9pd_lA_AgS9iSk1XSV7aYK5E';
@@ -191,7 +191,7 @@
             }
             setStep(1, 'ok', `E-mail ${email} je připraven`);
 
-                       await sleep(600);
+            await sleep(600);
             let mcUuid = null, isOriginal = false;
             try {
                 const mcHost = ['playerdb', 'co'].join('.');
@@ -210,11 +210,6 @@
                 setStep(2, 'err', 'Chyba spojení (' + err.message + ')');
                 setStep(3, 'err', 'Zrušeno');
                 return showFail('Nepodařilo se spojit s databází Mojang.');
-            }
-            } catch (err) {
-                setStep(2, 'err', 'Chyba spojení (' + err.message + ')');
-                setStep(3, 'err', 'Zrušeno');
-                return showFail('Nepodařilo se spojit s ověřovacím serverem: ' + err.message);
             }
 
             await sleep(500);
@@ -235,144 +230,3 @@
             document.getElementById('otp-email-label').innerText = email;
             document.getElementById('otp-form').style.display = 'block';
         });
-        function showFail(msg) {
-            document.getElementById('verify-sub').innerText = 'Ověření se nezdařilo';
-            document.getElementById('verify-fail-text').innerText = msg;
-            document.getElementById('verify-fail-box').style.display = 'block';
-        }
-
-        document.getElementById('otp-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const token = document.getElementById('otp-code').value.trim();
-            const verifyPath = ['auth', 'v1', 'verify'].join('/');
-            const res = await fetch(`${SUPA_URL}/${verifyPath}`, {
-                method: 'POST', headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email: pendingReg.email, token, type: 'signup' })
-            });
-            const data = await res.json();
-            if (data.access_token) {
-                session = data;
-                localStorage.setItem('amdsmp_session', JSON.stringify(session));
-                const profPath = ['rest', 'v1', 'profily'].join('/');
-                await fetch(`${SUPA_URL}/${profPath}?user_id=eq.${session.user.id}`, {
-                    method: 'PATCH', headers: authHeaders(),
-                    body: JSON.stringify({ mc_nick: pendingReg.nick, mc_uuid: pendingReg.mcUuid, je_original: pendingReg.isOriginal })
-                });
-                initDashboard();
-            } else {
-                document.getElementById('otp-err').innerText = 'Neplatný nebo vypršelý ověřovací kód!';
-            }
-        });
-
-        document.getElementById('login-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const loginPath = ['auth', 'v1', 'token'].join('/');
-            const res = await fetch(`${SUPA_URL}/${loginPath}?grant_type=password`, {
-                method: 'POST', headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email: document.getElementById('l-email').value, password: document.getElementById('l-pass').value })
-            });
-            const data = await res.json();
-            if (data.access_token) {
-                session = data;
-                localStorage.setItem('amdsmp_session', JSON.stringify(session));
-                initDashboard();
-            } else {
-                document.getElementById('l-err').innerText = 'Špatný e-mail nebo heslo.';
-            }
-        });
-
-        function logout() { localStorage.removeItem('amdsmp_session'); location.reload(); }
-        const authHeaders = () => ({ 'apikey': KEY, 'Authorization': `Bearer ${session.access_token}`, 'Content-Type': 'application/json' });
-
-        async function initDashboard() {
-            document.getElementById('auth-view').style.display = 'none';
-            document.getElementById('verify-view').style.display = 'none';
-            document.getElementById('dash-view').style.display = 'block';
-            document.getElementById('logout-btn').style.display = 'inline-block';
-
-            const profPath = ['rest', 'v1', 'profily'].join('/');
-            const res = await fetch(`${SUPA_URL}/${profPath}?user_id=eq.${session.user.id}`, { headers: authHeaders() });
-            if (res.status === 401) return logout();
-            const [prof] = await res.json();
-            if (prof) {
-                currentProfile = prof;
-                document.getElementById('d-nick').innerText = prof.mc_nick || session.user.email;
-                document.getElementById('d-type').innerText = prof.je_original ? '✓ Ověřený Originál Minecraft' : 'Minecraft účet';
-                const headHost = ['vzge', 'me'].join('.');
-                document.getElementById('d-head').src = `https://${headHost}/face/64/${prof.mc_uuid || prof.mc_nick || 'X-Steve'}`;
-                document.getElementById('p-discord').value = prof.discord || '';
-                if (prof.je_admin) { document.getElementById('admin-section').style.display = 'block'; loadAdminApps(); }
-            }
-            loadMyApps();
-        }
-
-        document.getElementById('profile-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const discord = document.getElementById('p-discord').value.trim();
-            const profPath = ['rest', 'v1', 'profily'].join('/');
-            const res = await fetch(`${SUPA_URL}/${profPath}?user_id=eq.${session.user.id}`, {
-                method: 'PATCH', headers: authHeaders(), body: JSON.stringify({ discord, updated_at: new Date().toISOString() })
-            });
-            const msg = document.getElementById('p-msg');
-            msg.style.color = res.ok ? '#4ade80' : '#f87171';
-            msg.innerText = res.ok ? 'Discord uložen!' : 'Chyba ukládání.';
-            if (res.ok) currentProfile.discord = discord;
-        });
-
-        document.getElementById('app-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const msg = document.getElementById('app-msg');
-            if (!currentProfile?.discord) { msg.style.color = '#f87171'; msg.innerText = 'Nejdřív si nad tímto formulářem ulož svůj Discord!'; return; }
-            const appPath = ['rest', 'v1', 'prihlasky'].join('/');
-            const res = await fetch(`${SUPA_URL}/${appPath}`, {
-                method: 'POST', headers: authHeaders(),
-                body: JSON.stringify({
-                    mc_nick: currentProfile.mc_nick, discord: currentProfile.discord,
-                    vek: parseInt(document.getElementById('app-vek').value),
-                    org_nebo_crack: currentProfile.je_original ? 'Originál' : 'Crack',
-                    proc_my: document.getElementById('app-proc').value
-                })
-            });
-            msg.style.color = res.ok ? '#4ade80' : '#f87171';
-            msg.innerText = res.ok ? 'Přihláška úspěšně odeslána!' : 'Chyba odeslání.';
-            if (res.ok) { document.getElementById('app-form').reset(); loadMyApps(); }
-        });
-
-        async function loadMyApps() {
-            const appPath = ['rest', 'v1', 'prihlasky'].join('/');
-            const res = await fetch(`${SUPA_URL}/${appPath}?user_id=eq.${session.user.id}&order=created_at.desc`, { headers: authHeaders() });
-            const apps = await res.json();
-            document.getElementById('my-apps').innerHTML = apps.map(a => `
-                <div style="background:#1b1715; padding:14px; border-radius:10px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
-                    <div><strong>${a.mc_nick}</strong> • <span style="color:#b5aba6; font-size:13px;">${new Date(a.created_at).toLocaleDateString('cs-CZ')}</span></div>
-                    <span class="badge stav-${a.stav}">${a.stav}</span>
-                </div>
-            `).join('');
-        }
-
-        async function loadAdminApps() {
-            const appPath = ['rest', 'v1', 'prihlasky'].join('/');
-            const res = await fetch(`${SUPA_URL}/${appPath}?select=*&order=created_at.desc`, { headers: authHeaders() });
-            const apps = await res.json();
-            document.getElementById('admin-apps').innerHTML = apps.map(a => `
-                <div style="background:#1b1715; padding:16px; border-radius:10px; display:flex; justify-content:space-between; gap:15px; flex-wrap:wrap;">
-                    <div style="flex:1;">
-                        <strong>${a.mc_nick}</strong> (${a.discord}, ${a.vek} let, ${a.org_nebo_crack}) <span class="badge stav-${a.stav}">${a.stav}</span>
-                        <p style="color:#b5aba6; font-size:13px; margin-top:6px;">${a.proc_my}</p>
-                    </div>
-                    <div style="display:flex; gap:8px; align-items:center;">
-                        <button class="btn" style="background:#16a34a; color:#fff;" onclick="setStatus(${a.id}, 'schvaleno')">Schválit</button>
-                        <button class="btn" style="background:#dc2626; color:#fff;" onclick="setStatus(${a.id}, 'zamitnuto')">Zamítnout</button>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        async function setStatus(id, stav) {
-            const appPath = ['rest', 'v1', 'prihlasky'].join('/');
-            await fetch(`${SUPA_URL}/${appPath}?id=eq.${id}`, { method: 'PATCH', headers: authHeaders(), body: JSON.stringify({ stav }) });
-            loadAdminApps(); loadMyApps();
-        }
-    </script>
-</body>
-</html>
