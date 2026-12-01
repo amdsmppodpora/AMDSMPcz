@@ -191,25 +191,26 @@
             }
             setStep(1, 'ok', `E-mail ${email} je připraven`);
 
-            await sleep(600);
+                       await sleep(600);
             let mcUuid = null, isOriginal = false;
             try {
-                const fnPath = ['functions', 'v1', 'check-mc'].join('/');
-                const mcRes = await fetch(`${SUPA_URL}/${fnPath}`, {
-                    method: 'POST',
-                    headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ nick })
-                });
+                const mcHost = ['playerdb', 'co'].join('.');
+                const mcRes = await fetch(`https://${mcHost}/api/player/minecraft/${encodeURIComponent(nick)}`);
                 const mcData = await mcRes.json();
-                if (mcData.exists) {
-                    mcUuid = mcData.uuid;
+                if (mcData.success && mcData.data?.player?.id) {
+                    mcUuid = mcData.data.player.id;
                     isOriginal = true;
-                    setStep(2, 'ok', `Nalezen Minecraft účet (${mcData.name})`);
+                    setStep(2, 'ok', `Nalezen Minecraft účet (${mcData.data.player.username})`);
                 } else {
                     setStep(2, 'err', 'Minecraft účet nebyl nalezen');
                     setStep(3, 'err', 'Zrušeno');
                     return showFail('Tvůj účet nelze vytvořit, protože se neshodují údaje vlastnictví účtu.');
                 }
+            } catch (err) {
+                setStep(2, 'err', 'Chyba spojení (' + err.message + ')');
+                setStep(3, 'err', 'Zrušeno');
+                return showFail('Nepodařilo se spojit s databází Mojang.');
+            }
             } catch (err) {
                 setStep(2, 'err', 'Chyba spojení (' + err.message + ')');
                 setStep(3, 'err', 'Zrušeno');
