@@ -197,7 +197,7 @@
                 const fnPath = ['functions', 'v1', 'check-mc'].join('/');
                 const mcRes = await fetch(`${SUPA_URL}/${fnPath}`, {
                     method: 'POST',
-                    headers: { 'apikey': KEY, 'Authorization': `Bearer ${KEY}`, 'Content-Type': 'application/json' },
+                    headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json' },
                     body: JSON.stringify({ nick })
                 });
                 const mcData = await mcRes.json();
@@ -210,10 +210,10 @@
                     setStep(3, 'err', 'Zrušeno');
                     return showFail('Tvůj účet nelze vytvořit, protože se neshodují údaje vlastnictví účtu.');
                 }
-            } catch {
-                setStep(2, 'err', 'Chyba spojení s ověřovacím serverem');
+            } catch (err) {
+                setStep(2, 'err', 'Chyba spojení (' + err.message + ')');
                 setStep(3, 'err', 'Zrušeno');
-                return showFail('Nepodařilo se spojit s databází Mojang.');
+                return showFail('Nepodařilo se spojit s ověřovacím serverem: ' + err.message);
             }
 
             await sleep(500);
