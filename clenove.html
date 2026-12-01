@@ -83,10 +83,10 @@
             <div id="m-dist" style="display:flex; flex-direction:column; gap:8px; font-size:15px;"></div>
         </div>
     </div>
-    <script>
-        const SUPABASE_URL = 'https://' + 'yzuaiovnpnwhcpscnawe' + '.supabase.co';
-        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl6dWFpb3ZucG53aGNwc2NuYXdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMzMwMDMsImV4cCI6MjExMTcwOTAwM30.NDAKOiUywTKnUqX_xUG9pd_lA_AgS9iSk1XSV7aYK5E';
-        const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        <script>
+        const URL_BASE = 'https://' + 'yzuaiovnpnwhcpscnawe' + '.supabase.co/rest/v1/hraci?select=*&order=posledni_aktivita.desc';
+        const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl6dWFpb3ZucG53aGNwc2NuYXdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMzMwMDMsImV4cCI6MjExMTcwOTAwM30.NDAKOiUywTKnUqX_xUG9pd_lA_AgS9iSk1XSV7aYK5E';
+
         const formatDate = (iso) => new Date(iso).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'long', year: 'numeric' });
         const formatKm = (cm) => cm >= 100000 ? `${(cm / 100000).toFixed(2).replace('.', ',')} km` : `${(cm / 100).toFixed(2).replace('.', ',')} m`;
         const row = (label, val) => `<div style="display:flex;justify-content:space-between;color:#b5aba6;"><span>${label}</span><strong style="color:#fff;font-family:monospace;">${val}</strong></div>`;
@@ -102,23 +102,23 @@
             document.getElementById('player-modal').style.display = 'flex';
         }
 
-        async function loadPlayers() {
-            const { data } = await db.from('hraci').select('*').order('posledni_aktivita', { ascending: false });
-            if (!data) return;
-            const online = data.filter(p => p.online);
-            document.getElementById('online-count').innerText = `(${online.length})`;
-            document.getElementById('all-count').innerText = `(${data.length})`;
-            const renderCard = (p) => {
-                const div = document.createElement('div');
-                div.className = 'player-card';
-                div.onclick = () => openPlayer(p);
-                div.innerHTML = `<div class="player-info"><h3>${p.nick}</h3><p>${formatDate(p.posledni_aktivita)}</p></div><img class="player-head" src="https://mc-heads.net{p.nick}/44">`;
-                return div;
-            };
-            online.forEach(p => document.getElementById('online-grid').appendChild(renderCard(p)));
-            data.forEach(p => document.getElementById('all-grid').appendChild(renderCard(p)));
-        }
-        loadPlayers();
+        fetch(URL_BASE, { headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY } })
+            .then(r => r.json())
+            .then(data => {
+                if (!Array.isArray(data)) return;
+                const online = data.filter(p => p.online);
+                document.getElementById('online-count').innerText = `(${online.length})`;
+                document.getElementById('all-count').innerText = `(${data.length})`;
+                const renderCard = (p) => {
+                    const div = document.createElement('div');
+                    div.className = 'player-card';
+                    div.onclick = () => openPlayer(p);
+                    div.innerHTML = `<div class="player-info"><h3>${p.nick}</h3><p>${formatDate(p.posledni_aktivita)}</p></div><img class="player-head" src="https://mc-heads.net{p.nick}/44">`;
+                    return div;
+                };
+                online.forEach(p => document.getElementById('online-grid').appendChild(renderCard(p)));
+                data.forEach(p => document.getElementById('all-grid').appendChild(renderCard(p)));
+            });
     </script>
 </body>
 </html>
