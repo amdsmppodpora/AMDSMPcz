@@ -278,7 +278,10 @@
         });
 
         function logout() { localStorage.removeItem('amdsmp_session'); location.reload(); }
-        const authHeaders = () => ({ 'apikey': KEY, 'Authorization': `Bearer ${session.access_token}`, 'Content-Type': 'application/json' });
+        function authHeaders() {
+    return { 'apikey': KEY, 'Authorization': `Bearer ${session.access_token}`, 'Content-Type': 'application/json' };
+}
+
 
         async function initDashboard() {
             document.getElementById('auth-view').style.display = 'none';
