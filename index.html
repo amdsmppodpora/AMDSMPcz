@@ -313,67 +313,118 @@
                     <a href="#tym">Tým</a>
                 </nav>
             </div>
-            <div class="nav-right">
+                       <div class="nav-right">
                 <a href="#mapa">Mapa</a>
                 <a href="#" title="Discord">
-AMDSMP
-Český komunitní SMP & Vanilla Server
-Přihláška
+                    <svg class="social-icon" viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/></svg>
+                </a>
+                <a href="#" title="YouTube">
+                    <svg class="social-icon" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                </a>
+            </div>
+        </header>
 
+        <section class="hero">
+            <div class="hero-text">
+                <h1>AMDSMP</h1>
+                <p>Český komunitní SMP & Vanilla Server</p>
+                <div class="hero-buttons">
+                    <a href="#prihlaska" class="btn-glass">Přihláška</a>
+                    <button class="btn-glass" onclick="copyIP()" id="ip-btn">
+                        <span class="status-dot"></span>
+                        <span id="player-count">Načítání...</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="hero-logo-container">
+                <img id="interactive-logo" src="logo.png" alt="AMD SMP Logo">
+            </div>
+        </section>
+    </div>
 
-Načítání...
+    <div class="pixel-divider"></div>
 
+    <section class="info-section">
+        <div class="info-content">
+            <h2>Místo, které ti <span>nezmizí</span></h2>
+            <p>
+                Jsme český komunitní modovaný server zaměřený na skvělý zážitek ze hry. Díky pečlivému výběru hráčů u nás najdeš <strong>přátelskou komunitu</strong> i klid na pohodové hraní a velké projekty. Staráme se o stabilitu a zálohy našeho světa, aby nám co nejdéle vydržel — nemusíš se proto bát, že by tvé stavby někam zmizely. Vydej se s námi do <strong>nedotčené přírody</strong> a zažij opravdovou Minecraft nostalgii.
+            </p>
+        </div>
+        <div class="info-image">
+            <img src="ukazka.jpg" alt="Stavba na serveru AMDSMP" onerror="this.src='https://unsplash.com'">
+        </div>
+    </section>
 
-Jsme český komunitní modovaný server
-© 2026 AMDSMP.cz • 
-// 1. Interaktivní pohyb a zvětšování loga při pohybu myši
-const heroArea = document.getElementById('hero-area');
-const logo = document.getElementById('interactive-logo');
-let isHoveringLogo = false;
-logo.addEventListener('mouseenter', () => {
-isHoveringLogo = true;
-});
-logo.addEventListener('mouseleave', () => {
-isHoveringLogo = false;
-});
-heroArea.addEventListener('mousemove', (e) => {
-const rect = logo.getBoundingClientRect();
-const logoCenterX = rect.left + rect.width / 2;
-const logoCenterY = rect.top + rect.height / 2;
-// Výpočet vzdálenosti myši od středu loga
-const deltaX = (e.clientX - logoCenterX) / 25;
-const deltaY = (e.clientY - logoCenterY) / 25;
-// Omezení maximálního náklonu
-const rotateY = Math.max(-25, Math.min(25, deltaX));
-const rotateX = Math.max(-25, Math.min(25, -deltaY));
-const moveX = Math.max(-15, Math.min(15, deltaX * 0.6));
-const moveY = Math.max(-15, Math.min(15, deltaY * 0.6));
-// Zvětšení při najetí přímo na logo
-const scale = isHoveringLogo ? 1.18 : 1.0;
-logo.style.transform = translate(${moveX}px, ${moveY}px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(${scale});
-});
-heroArea.addEventListener('mouseleave', () => {
-isHoveringLogo = false;
-logo.style.transform = 'translate(0px, 0px) rotateX(0deg) rotateY(0deg) scale(1)';
-});
-// 2. ZDE ZADEJTE IP ADRESU VAŠEHO SERVERU
-const serverIP = "play.amdsmp.cz";
-fetch(https://mcsrvstat.us{serverIP})
-.then(res => res.json())
-.then(data => {
-if (data.online) {
-document.getElementById('player-count').innerText = ${data.players.online} online;
-} else {
-document.getElementById('player-count').innerText = IP: ${serverIP};
-}
-})
-.catch(() => {
-document.getElementById('player-count').innerText = IP: ${serverIP};
-});
-function copyIP() {
-navigator.clipboard.writeText(serverIP);
-const btnText = document.getElementById('player-count');
-const oldText = btnText.innerText;
-btnText.innerText = "IP zkopírována!";
-setTimeout(() => btnText.innerText = oldText, 2000);
-}
+    <footer>
+        &copy; 2026 AMDSMP.cz • Nejsme spojeni se společností Mojang AB.
+    </footer>
+
+    <script>
+        // 1. Interaktivní pohyb a zvětšování loga při pohybu myši
+        const heroArea = document.getElementById('hero-area');
+        const logo = document.getElementById('interactive-logo');
+        let isHoveringLogo = false;
+
+        logo.addEventListener('mouseenter', () => {
+            isHoveringLogo = true;
+        });
+
+        logo.addEventListener('mouseleave', () => {
+            isHoveringLogo = false;
+        });
+
+        heroArea.addEventListener('mousemove', (e) => {
+            const rect = logo.getBoundingClientRect();
+            const logoCenterX = rect.left + rect.width / 2;
+            const logoCenterY = rect.top + rect.height / 2;
+
+            // Výpočet vzdálenosti myši od středu loga
+            const deltaX = (e.clientX - logoCenterX) / 25;
+            const deltaY = (e.clientY - logoCenterY) / 25;
+
+            // Omezení maximálního náklonu
+            const rotateY = Math.max(-25, Math.min(25, deltaX));
+            const rotateX = Math.max(-25, Math.min(25, -deltaY));
+            const moveX = Math.max(-15, Math.min(15, deltaX * 0.6));
+            const moveY = Math.max(-15, Math.min(15, deltaY * 0.6));
+
+            // Zvětšení při najetí přímo na logo
+            const scale = isHoveringLogo ? 1.18 : 1.0;
+
+            logo.style.transform = `translate(${moveX}px, ${moveY}px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(${scale})`;
+        });
+
+        heroArea.addEventListener('mouseleave', () => {
+            isHoveringLogo = false;
+            logo.style.transform = 'translate(0px, 0px) rotateX(0deg) rotateY(0deg) scale(1)';
+        });
+
+        // 2. ZDE ZADEJTE IP ADRESU VAŠEHO SERVERU
+        const serverIP = "play.amdsmp.cz";
+
+        fetch(`https://mcsrvstat.us{serverIP}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.online) {
+                    document.getElementById('player-count').innerText = `${data.players.online} online`;
+                } else {
+                    document.getElementById('player-count').innerText = `IP: ${serverIP}`;
+                }
+            })
+            .catch(() => {
+                document.getElementById('player-count').innerText = `IP: ${serverIP}`;
+            });
+
+        function copyIP() {
+            navigator.clipboard.writeText(serverIP);
+            const btnText = document.getElementById('player-count');
+            const oldText = btnText.innerText;
+            btnText.innerText = "IP zkopírována!";
+            setTimeout(() => btnText.innerText = oldText, 2000);
+        }
+    </script>
+
+</body>
+</html>
