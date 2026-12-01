@@ -34,8 +34,7 @@
         .players-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
         .player-card {
             background: var(--bg-card); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px;
-            padding: 16px 20px; display: flex; justify-content: space-between; align-items: center;
-            cursor: pointer; transition: 0.2s;
+            padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: 0.2s;
         }
         .player-card:hover { background: var(--bg-card-hover); border-color: rgba(245, 158, 11, 0.4); transform: translateY(-2px); }
         .player-info h3 { font-size: 16px; font-weight: 700; margin-bottom: 2px; }
@@ -62,16 +61,12 @@
             </div>
         </div>
     </header>
-
     <div class="container">
         <h2 class="section-title">Právě online <span id="online-count">(0)</span></h2>
         <div class="players-grid" id="online-grid"></div>
-
         <h2 class="section-title">Členové serveru <span id="all-count">(0)</span></h2>
         <div class="players-grid" id="all-grid"></div>
     </div>
-
-    <!-- Vyskakovací detail hráče se statistikami -->
     <div id="player-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:2000; align-items:center; justify-content:center; padding:20px;">
         <div style="background:#1b1715; border:1px solid rgba(255,255,255,0.12); border-radius:16px; width:100%; max-width:650px; padding:30px; position:relative; max-height:90vh; overflow-y:auto;">
             <button onclick="document.getElementById('player-modal').style.display='none'" style="position:absolute; top:20px; right:24px; background:none; border:none; color:#aaa; font-size:26px; cursor:pointer;">&times;</button>
@@ -90,10 +85,9 @@
         </div>
     </div>
     <script>
-        const SUPABASE_URL = 'https://supabase.co';
+        const SUPABASE_URL = 'https://' + 'yzuaiovnpnwhcpscnawe.supabase.co';
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl6dWFpb3ZucG53aGNwc2NuYXdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMzMwMDMsImV4cCI6MjExMTcwOTAwM30.NDAKOiUywTKnUqX_xUG9pd_lA_AgS9iSk1XSV7aYK5E';
         const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
         const formatDate = (iso) => new Date(iso).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'long', year: 'numeric' });
         const formatKm = (cm) => cm >= 100000 ? `${(cm / 100000).toFixed(2).replace('.', ',')} km` : `${(cm / 100).toFixed(2).replace('.', ',')} m`;
         const row = (label, val) => `<div style="display:flex;justify-content:space-between;color:#b5aba6;"><span>${label}</span><strong style="color:#fff;font-family:monospace;">${val}</strong></div>`;
@@ -115,7 +109,6 @@
             const online = data.filter(p => p.online);
             document.getElementById('online-count').innerText = `(${online.length})`;
             document.getElementById('all-count').innerText = `(${data.length})`;
-
             const renderCard = (p) => {
                 const div = document.createElement('div');
                 div.className = 'player-card';
