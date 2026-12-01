@@ -30,7 +30,6 @@
             overflow-x: hidden;
         }
 
-        /* Horní navigace */
         header {
             position: relative;
             z-index: 10;
@@ -102,7 +101,6 @@
             color: var(--accent);
         }
 
-        /* Hlavní horní sekce (Hero) */
         .hero-wrapper {
             position: relative;
             width: 100%;
@@ -175,7 +173,6 @@
             box-shadow: 0 8px 20px rgba(245, 158, 11, 0.25);
         }
 
-        /* Interaktivní 3D Logo vpravo */
         .hero-logo-container {
             perspective: 900px;
             padding: 30px;
@@ -198,7 +195,6 @@
             filter: drop-shadow(0 20px 45px var(--accent-glow));
         }
 
-        /* Pixelový zubatý přechod */
         .pixel-divider {
             height: 24px;
             width: 100%;
@@ -214,7 +210,6 @@
             z-index: 5;
         }
 
-        /* Informační sekce pod přechodem */
         .info-section {
             width: 100%;
             padding: 90px 5% 110px 5%;
@@ -351,7 +346,6 @@
             isHoveringLogo = false;
         });
 
-        // Reaguje pouze v blízkém okruhu kolem loga (max 350px)
         document.addEventListener('mousemove', (e) => {
             const rect = logo.getBoundingClientRect();
             const logoCenterX = rect.left + rect.width / 2;
@@ -364,16 +358,15 @@
 
             if (distance < activeRadius) {
                 const factor = 1 - (distance / activeRadius);
-                const rotateY = (distX / activeRadius) * 35;
-                const rotateX = -(distY / activeRadius) * 35;
-                const moveX = (distX / activeRadius) * 22;
-                const moveY = (distY / activeRadius) * 22;
-                const rotateZ = Math.sin(distX * 0.02) * 5 * factor;
-                const scale = isHoveringLogo ? 1.18 : 1 + (0.06 * factor);
+                const moveX = -(distX / activeRadius) * 28 * factor;
+                const moveY = -(distY / activeRadius) * 28 * factor;
+                const rotateY = -(distX / activeRadius) * 25;
+                const rotateX = (distY / activeRadius) * 25;
+                const scale = isHoveringLogo ? 1.18 : 1 + (0.05 * factor);
 
-                logo.style.transform = `translate(${moveX}px, ${moveY}px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) rotateZ(${rotateZ}deg) scale(${scale})`;
+                logo.style.transform = `translate(${moveX}px, ${moveY}px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(${scale})`;
             } else {
-                logo.style.transform = 'translate(0px, 0px) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1)';
+                logo.style.transform = 'translate(0px, 0px) rotateX(0deg) rotateY(0deg) scale(1)';
             }
         });
     </script>
