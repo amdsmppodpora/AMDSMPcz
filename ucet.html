@@ -224,3 +224,68 @@
             }
             loadMyApps();
         }
+        document.getElementById('profile-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const discord = document.getElementById('p-discord').value.trim();
+            const res = await fetch(`${SUPA_URL}/rest/v1/profily?user_id=eq.${session.user.id}`, {
+                method: 'PATCH', headers: authHeaders(), body: JSON.stringify({ discord, updated_at: new Date().toISOString() })
+            });
+            const msg = document.getElementById('p-msg');
+            msg.style.color = res.ok ? '#4ade80' : '#f87171';
+            msg.innerText = res.ok ? 'Discord uložen!' : 'Chyba ukládání.';
+            if (res.ok) currentProfile.discord = discord;
+        });
+
+        document.getElementById('app-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const msg = document.getElementById('app-msg');
+            if (!currentProfile?.discord) { msg.style.color = '#f87171'; msg.innerText = 'Nejdřív si nad tímto formulářem ulož svůj Discord!'; return; }
+            const res = await fetch(`${SUPA_URL}/rest/v1/prihlasky`, {
+                method: 'POST', headers: authHeaders(),
+                body: JSON.stringify({
+                    mc_nick: currentProfile.mc_nick, discord: currentProfile.discord,
+                    vek: parseInt(document.getElementById('app-vek').value),
+                    org_nebo_crack: currentProfile.je_original ? 'Originál' : 'Crack',
+                    proc_my: document.getElementById('app-proc').value
+                })
+            });
+            msg.style.color = res.ok ? '#4ade80' : '#f87171';
+            msg.innerText = res.ok ? 'Přihláška úspěšně odeslána!' : 'Chyba odeslání.';
+            if (res.ok) { document.getElementById('app-form').reset(); loadMyApps(); }
+        });
+
+        async function loadMyApps() {
+            const res = await fetch(`${SUPA_URL}/rest/v1/prihlasky?user_id=eq.${session.user.id}&order=created_at.desc`, { headers: authHeaders() });
+            const apps = await res.json();
+            document.getElementById('my-apps').innerHTML = apps.map(a => `
+                <div style="background:#1b1715; padding:14px; border-radius:10px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
+                    <div><strong>${a.mc_nick}</strong> • <span style="color:#b5aba6; font-size:13px;">${new Date(a.created_at).toLocaleDateString('cs-CZ')}</span></div>
+                    <span class="badge stav-${a.stav}">${a.stav}</span>
+                </div>
+            `).join('');
+        }
+
+        async function loadAdminApps() {
+            const res = await fetch(`${SUPA_URL}/rest/v1/prihlasky?select=*&order=created_at.desc`, { headers: authHeaders() });
+            const apps = await res.json();
+            document.getElementById('admin-apps').innerHTML = apps.map(a => `
+                <div style="background:#1b1715; padding:16px; border-radius:10px; display:flex; justify-content:space-between; gap:15px; flex-wrap:wrap;">
+                    <div style="flex:1;">
+                        <strong>${a.mc_nick}</strong> (${a.discord}, ${a.vek} let, ${a.org_nebo_crack}) <span class="badge stav-${a.stav}">${a.stav}</span>
+                        <p style="color:#b5aba6; font-size:13px; margin-top:6px;">${a.proc_my}</p>
+                    </div>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        <button class="btn" style="background:#16a34a; color:#fff;" onclick="setStatus(${a.id}, 'schvaleno')">Schválit</button>
+                        <button class="btn" style="background:#dc2626; color:#fff;" onclick="setStatus(${a.id}, 'zamitnuto')">Zamítnout</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function setStatus(id, stav) {
+            await fetch(`${SUPA_URL}/rest/v1/prihlasky?id=eq.${id}`, { method: 'PATCH', headers: authHeaders(), body: JSON.stringify({ stav }) });
+            loadAdminApps(); loadMyApps();
+        }
+    </script>
+</body>
+</html>
