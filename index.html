@@ -30,11 +30,12 @@
             overflow-x: hidden;
         }
 
+        /* Horní navigace */
         header {
             position: relative;
             z-index: 10;
             width: 100%;
-            padding: 25px 5%;
+            padding: 24px 5%;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -43,64 +44,78 @@
         .nav-left {
             display: flex;
             align-items: center;
-            gap: 32px;
+            gap: 28px;
         }
 
         .brand {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
             text-decoration: none;
-            color: #fff;
-            font-weight: 900;
-            font-size: 20px;
-            letter-spacing: 0.5px;
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 18px;
+            letter-spacing: -0.2px;
         }
 
         .brand img {
-            width: 36px;
-            height: 36px;
+            width: 32px;
+            height: 32px;
             object-fit: contain;
         }
 
         .nav-links {
             display: flex;
-            gap: 26px;
+            align-items: center;
+            gap: 22px;
         }
 
         .nav-links a, .nav-right a {
-            color: #e5e0dd;
+            color: rgba(255, 255, 255, 0.78);
             text-decoration: none;
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 600;
             transition: color 0.2s, transform 0.2s;
+            display: inline-flex;
+            align-items: center;
         }
 
         .nav-links a:hover, .nav-right a:hover {
-            color: var(--accent);
-            transform: translateY(-1px);
+            color: #ffffff;
         }
 
         .nav-right {
             display: flex;
             align-items: center;
-            gap: 20px;
+            gap: 16px;
+        }
+
+        .nav-divider {
+            width: 1px;
+            height: 18px;
+            background-color: rgba(255, 255, 255, 0.2);
+            margin: 0 2px;
+        }
+
+        .social-icons {
+            display: flex;
+            align-items: center;
+            gap: 15px;
         }
 
         .social-icon {
-            width: 20px;
-            height: 20px;
+            width: 17px;
+            height: 17px;
             fill: currentColor;
-            opacity: 0.85;
-            transition: opacity 0.2s, transform 0.2s;
+            transition: transform 0.2s, color 0.2s;
         }
 
-        .social-icon:hover {
-            opacity: 1;
-            transform: scale(1.15);
+        .social-icons a:hover .social-icon {
             color: var(--accent);
+            transform: scale(1.12);
         }
 
+        /* Hlavní horní sekce (Hero) */
         .hero-wrapper {
             position: relative;
             width: 100%;
@@ -173,6 +188,7 @@
             box-shadow: 0 8px 20px rgba(245, 158, 11, 0.25);
         }
 
+        /* Interaktivní 3D Logo vpravo */
         .hero-logo-container {
             perspective: 900px;
             padding: 30px;
@@ -195,6 +211,7 @@
             filter: drop-shadow(0 20px 45px var(--accent-glow));
         }
 
+        /* Pixelový zubatý přechod */
         .pixel-divider {
             height: 24px;
             width: 100%;
@@ -210,6 +227,7 @@
             z-index: 5;
         }
 
+        /* Informační sekce pod přechodem */
         .info-section {
             width: 100%;
             padding: 90px 5% 110px 5%;
@@ -299,12 +317,13 @@
                     <a href="#tym">Tým</a>
                 </nav>
             </div>
+            
             <div class="nav-right">
                 <a href="#mapa">Mapa</a>
-                <a href="#" title="Discord">
-                    <svg class="social-icon" viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/></svg>
-                </a>
-                <a href="#" title="YouTube">
+                <div class="nav-divider"></div>
+                <div class="social-icons">
+                    <!-- Discord -->
+                    <a href="#" title="Discord">
                 <h1>AMDSMP</h1>
                 <p>Český komunitní modovaný server</p>
                 <a href="#prihlaska" class="btn-glass">Přihláška</a>
