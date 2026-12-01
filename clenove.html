@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AMDSMP.cz - Členové</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link href="https://googleapis.com" rel="stylesheet">
+    <script src="https://jsdelivr.net"></script>
+    <style>
+        :root { --bg-main: #1b1715; --bg-card: #26201d; --bg-card-hover: #302824; --accent: #f59e0b; --text-muted: #b5aba6; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background-color: var(--bg-main); color: #fff; font-family: 'Inter', sans-serif; line-height: 1.6; overflow-x: hidden; }
+        header {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 1000;
+            width: 90%; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center;
+            background: rgba(24, 20, 18, 0.75); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+        }
+        .nav-left, .nav-links, .nav-right, .social-icons { display: flex; align-items: center; }
+        .nav-left { gap: 28px; }
+        .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; font-weight: 800; font-size: 18px; }
+        .brand img { width: 32px; height: 32px; object-fit: contain; }
+        .nav-links { gap: 22px; }
+        .nav-links a, .nav-right a { color: rgba(255, 255, 255, 0.78); text-decoration: none; font-size: 14px; font-weight: 600; transition: 0.2s; display: inline-flex; }
+        .nav-links a:hover, .nav-right a:hover, .nav-links a.active { color: var(--accent); }
+        .nav-right { gap: 16px; }
+        .nav-divider { width: 1px; height: 18px; background: rgba(255, 255, 255, 0.2); }
+        .social-icons { gap: 15px; }
+        .social-icon { width: 17px; height: 17px; fill: currentColor; }
+        .container { width: 90%; max-width: 1300px; margin: 130px auto 80px auto; }
+        .section-title { font-size: 18px; font-weight: 700; margin: 35px 0 18px 0; color: #fff; }
+        .section-title span { color: var(--text-muted); font-weight: 500; }
+        .players-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+        .player-card {
+            background: var(--bg-card); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px;
+            padding: 16px 20px; display: flex; justify-content: space-between; align-items: center;
+            cursor: pointer; transition: 0.2s;
+        }
+        .player-card:hover { background: var(--bg-card-hover); border-color: rgba(245, 158, 11, 0.4); transform: translateY(-2px); }
+        .player-info h3 { font-size: 16px; font-weight: 700; margin-bottom: 2px; }
+        .player-info p { font-size: 13px; color: var(--text-muted); }
+        .player-head { width: 44px; height: 44px; border-radius: 8px; image-rendering: pixelated; }
+    </style>
+</head>
