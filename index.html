@@ -213,16 +213,20 @@
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
                             username: 'AMDSMP Přihlášky',
-                            embeds: [{
+                                                       embeds: [{
                                 title: 'Nová přihláška na AMDSMP!',
                                 color: 16098851,
                                 thumbnail: { url: `https://${headHost}/face/128/${uuidOrNick}` },
                                 fields: [
-                                    { name: 'Minecraft Nick', value: nick, inline: true },
-                                    { name: 'Discord', value: discord, inline: true },
-                                    { name: 'Věk', value: `${vek} let`, inline: true },
-                                    { name: 'Proč se chce přidat', value: duvod }
+                                    { name: '**Minecraft Nick**', value: `\`${nick}\``, inline: true },
+                                    { name: '**Discord**', value: `\`${discord}\``, inline: true },
+                                    { name: '**Věk**', value: `\`${vek} let\``, inline: true },
+                                    { name: '**Proč se chce přidat**', value: duvod }
                                 ],
+                                footer: { text: 'Hlasování adminů: ✅ Schválit  |  ❌ Zamítnout' },
+                                timestamp: new Date().toISOString()
+                            }]
+
                                 timestamp: new Date().toISOString()
                             }]
                         })
