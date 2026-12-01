@@ -224,13 +224,14 @@
                 return showFail('Tvůj účet nelze vytvořit, protože se neshodují údaje vlastnictví účtu nebo je e-mail již registrován.');
             }
 
-            setStep(3, 'ok', 'Ověřovací kód byl odeslán na e-mail!');
+                        setStep(3, 'ok', 'Ověřovací kód byl odeslán na e-mail!');
             pendingReg = { nick, email, mcUuid, isOriginal };
             document.getElementById('verify-sub').innerText = 'Dokonči registraci zadáním kódu z e-mailu.';
             document.getElementById('otp-email-label').innerText = email;
             document.getElementById('otp-form').style.display = 'block';
         });
-                  function showFail(msg) {
+
+        function showFail(msg) {
             document.getElementById('verify-sub').innerText = 'Ověření se nezdařilo';
             document.getElementById('verify-fail-text').innerText = msg;
             document.getElementById('verify-fail-box').style.display = 'block';
